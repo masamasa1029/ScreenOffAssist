@@ -1,0 +1,61 @@
+# 画面オフアシストの GitHub Actions ワークフロー。
+#
+# 用語ガイド:
+# - workflow_dispatch: GitHub の Actions ページから手動で実行するトリガー。
+#   push してもビルドは走らない。APK が欲しいときだけ回す。
+# - Artifact: ビルド結果として Actions に保存されるファイル。
+#   ここでは debug APK。Actions の実行ページからダウンロードできる。
+# - debug APK: debug 署名の APK。Play 公開用ではなく、自分用の端末に入れる分には問題ない。
+#
+# 注意:
+# - このファイルはリポジトリのルートの .github/workflows/ に置くこと。
+#   ScreenOffAssist/ のようなサブフォルダに置いても Actions は拾わない。
+# - gradlew (Gradle Wrapper) は使わない。gradle-wrapper.jar は
+#   スナップショット push が UTF-8 テキストのみのためリポジトリに無く、
+#   ./gradlew は jar が無いと動かない。そのため gradle/actions/setup-gradle で
+#   Gradle 8.11 を直接入れ、gradle コマンドでビルドする。
+# - このファイル自体はコネクタからは push できない (workflows 権限なしで 403)。
+#   GitHub の Web エディタか、PC の git で自分で push すること。
+name: Build APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: ソースを取得する
+        uses: actions/checkout@v4
+
+      - name: JDK 17 を入れる
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK を入れる
+        uses: android-actions/setup-android@v3
+        with:
+          # 既定の packages には廃止済みの "tools" が含まれていて失敗するため、
+          # 必要なものだけを明示する。platforms;android-35 は compileSdk 35 用。
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+
+      - name: Gradle 8.11 を入れる
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11"
+
+      - name: debug APK をビルドする
+        run: gradle :app:assembleDebug --stacktrace --no-daemon
+
+      - name: APK を Artifact に上げる
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScreenOffAssist-v1.0.0-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 90
