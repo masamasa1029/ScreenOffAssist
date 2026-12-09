@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  用語ガイド:
+  - ASSIST: Android の「アシスト」機能。ホームボタン長押しや画面下の角からの
+    スワイプで呼び出される「デジタルアシスタントアプリ」のこと。
+  - AccessibilityService (ユーザー補助サービス): 画面の操作を代行できる
+    システムの仕組み。ここでは画面ロック (GLOBAL_ACTION_LOCK_SCREEN) だけに使う。
+  - intent-filter: この Activity や Service が、どんな Intent (起動要求) に
+    応答するかを宣言するもの。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      権限は宣言しない。
+      INTERNET やデバイス管理者権限は使わない。
+      BIND_ACCESSIBILITY_SERVICE は下の <service> 宣言にだけ付ける
+      (アプリが自分で要求する権限ではなく、システムがこのサービスに
+      バインドするための条件)。
+    -->
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.ScreenOffAssist">
+
+        <!--
+          メイン画面。2つの intent-filter を「同じ Activity」に付けるのが重要。
+          ASSIST のフィルタを別 Activity に付けると、デジタルアシスタントアプリの
+          一覧にこのアプリが出てこない。
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleInstance"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@style/Theme.ScreenOffAssist.Transparent">
+            <!-- (1) ランチャーから開くための通常のフィルタ -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- (2) アシスト (ホーム長押し) で呼ばれるためのフィルタ -->
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- 画面ロックだけを行うユーザー補助サービス -->
+        <service
+            android:name=".ScreenOffAccessibilityService"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+    </application>
+
+</manifest>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ユーザー補助サービスの設定。
+  - accessibilityEventTypes: 受け取る画面変化の種類。画面ロックだけが目的なので
+    ウィンドウ状態の変化だけで十分。
+  - accessibilityFeedbackType: フィードバックの種類。汎用でよい。
+  - canRetrieveWindowContent: 画面の内容を取得するかどうか。false (取得しない)。
+  - description: 設定画面に表示される日本語の説明。
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/accessibility_service_description" />

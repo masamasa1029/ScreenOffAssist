@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">画面オフアシスト</string>
+
+    <!-- ユーザー補助サービスの説明。設定のユーザー補助一覧に表示される。 -->
+    <string name="accessibility_service_description">ホームボタン長押し (アシスト) で画面をオフにするために、画面ロックの操作だけを行います。画面の内容は読み取りません。</string>
+
+    <!-- 案内画面の文言 -->
+    <string name="guide_title">画面オフアシスト</string>
+    <string name="status_disabled">ユーザー補助サービスが無効です。\nこのアプリで画面をオフにするには、下のボタンから有効にしてください。</string>
+    <string name="guide_steps">手順:\n1. 「ユーザー補助の設定を開く」で「画面オフアシスト」をオンにする\n2. 「アシスタントの設定を開く」でデジタルアシスタントアプリに本アプリを選ぶ\n3. 3ボタンナビならホーム長押し、ジェスチャーナビなら画面下の角から斜め上にスワイプすると画面がオフになります</string>
+    <string name="button_open_accessibility">ユーザー補助の設定を開く</string>
+    <string name="button_open_assist">アシスタントの設定を開く</string>
+    <string name="guide_note">アシスタントに設定すると、そのジェスチャーで Gemini / Google アシスタントは出なくなります。元に戻すときは、デジタルアシスタントアプリを Google に戻してください。</string>
+    <string name="lock_failed">画面ロックに失敗しました。ユーザー補助の設定を確認してください。</string>
+</resources>

@@ -1,0 +1,29 @@
+// プロジェクト全体の設定ファイル。
+// 依存を取得するリポジトリと、含めるモジュールを宣言する。
+
+// 注意: この VM では Gradle の HTTP クライアントが egress プロキシ経由の
+// HTTPS 取得で Connection reset になるため、依存は Maven で事前に
+// ~/.m2/repository へ落としてある。mavenLocal() を先頭に置くことで、
+// ネットワークを使わずにローカルから解決できる。
+// (通常の環境では google() / mavenCentral() だけで十分)
+
+pluginManagement {
+    repositories {
+        mavenLocal()
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        mavenLocal()
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "ScreenOffAssist"
+include(":app")

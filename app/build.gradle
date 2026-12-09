@@ -1,0 +1,54 @@
+// アプリモジュールのビルド設定。
+// 依存は AndroidX AppCompat だけ。ネットワーク通信はしないので他の依存は入れない。
+
+plugins {
+    id("com.android.application")
+}
+
+android {
+    // パッケージ名 (namespace) と、APK に入る applicationId は同じ値にする。
+    namespace = "jp.masamasa1029.screenoffassist"
+    compileSdk = 35
+    // AGP 8.7.2 の既定は 34.0.0 だが、入れた build-tools は 35.0.0 なので明示する。
+    buildToolsVersion = "35.0.0"
+
+    defaultConfig {
+        applicationId = "jp.masamasa1029.screenoffassist"
+        minSdk = 28
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0.0"
+    }
+
+    buildTypes {
+        release {
+            // 最小アプリなので、難読化やシュリンクはしない (素直に動く方を優先する)。
+            minifyEnabled = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+// Kotlin 標準ライブラリのバージョンを 1.8.22 に揃える。
+// AppCompat 側は kotlin-stdlib 1.8.22 を、AGP 側の依存は
+// kotlin-stdlib-jdk7 / jdk8 の古い版 (1.6.21) を要求する。
+// オンラインでは Gradle の Kotlin アライメントが両者を揃えるが、
+// ローカルの mavenLocal には .module メタデータが無いため揃わず、
+// 重複クラス (Duplicate class) でビルドが失敗する。
+// 1.8.22 では jdk7 / jdk8 の中身は stdlib 本体に統合済みで、
+// jdk7 / jdk8 の jar はほぼ空なので、1.8.22 に揃えれば重複は消える。
+configurations.all {
+    resolutionStrategy {
+        force("org.jetbrains.kotlin:kotlin-stdlib:1.8.22")
+        force("org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22")
+        force("org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22")
+    }
+}
+
+dependencies {
+    implementation("androidx.appcompat:appcompat:1.7.0")
+}
