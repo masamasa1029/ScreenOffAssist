@@ -14,8 +14,8 @@
 #   スナップショット push が UTF-8 テキストのみのためリポジトリに無く、
 #   ./gradlew は jar が無いと動かない。そのため gradle/actions/setup-gradle で
 #   Gradle 8.11 を直接入れ、gradle コマンドでビルドする。
-# - このファイル自体はコネクタからは push できない (workflows 権限なしで 403)。
-#   GitHub の Web エディタか、PC の git で自分で push すること。
+# - このファイルはコネクタ (GitHub App) からは push できない (workflows 権限なしで 403)。
+#   開発機の git + gh 経由なら push できる (gh のトークンには workflow スコープがある)。
 name: Build APK
 
 on:
@@ -30,23 +30,23 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: ソースを取得する
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: JDK 17 を入れる
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Android SDK を入れる
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
           # 既定の packages には廃止済みの "tools" が含まれていて失敗するため、
           # 必要なものだけを明示する。platforms;android-35 は compileSdk 35 用。
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
 
       - name: Gradle 8.11 を入れる
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: "8.11"
 
@@ -54,7 +54,7 @@ jobs:
         run: gradle :app:assembleDebug --stacktrace --no-daemon
 
       - name: APK を Artifact に上げる
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ScreenOffAssist-v1.0.0-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
