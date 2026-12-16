@@ -3,9 +3,10 @@
 # 用語ガイド:
 # - workflow_dispatch: GitHub の Actions ページから手動で実行するトリガー。
 #   push してもビルドは走らない。APK が欲しいときだけ回す。
-# - Artifact: ビルド結果として Actions に保存されるファイル。
-#   ここでは debug APK。Actions の実行ページからダウンロードできる。
-# - debug APK: debug 署名の APK。Play 公開用ではなく、自分用の端末に入れる分には問題ない。
+# - 成果物: GitHub Releases に ScreenOffAssist_v<バージョン>.apk が
+#   直接添付される (Actions の Artifacts は仕様上かならず zip になるため)。
+# - 署名: Secrets に登録した固定の署名鍵を使う。毎回同じ鍵なので
+#   前のバージョンへ更新インストールできる。
 #
 # 注意:
 # - このファイルはリポジトリのルートの .github/workflows/ に置くこと。
@@ -14,15 +15,14 @@
 #   スナップショット push が UTF-8 テキストのみのためリポジトリに無く、
 #   ./gradlew は jar が無いと動かない。そのため gradle/actions/setup-gradle で
 #   Gradle 8.11 を直接入れ、gradle コマンドでビルドする。
-# - このファイルはコネクタ (GitHub App) からは push できない (workflows 権限なしで 403)。
-#   開発機の git + gh 経由なら push できる (gh のトークンには workflow スコープがある)。
+# - このファイルの push には workflow スコープのあるトークンが要る。
 name: Build APK
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -50,12 +50,42 @@ jobs:
         with:
           gradle-version: "8.11"
 
-      - name: debug APK をビルドする
+      # 署名鍵を Secrets から復元する。
+      - name: 署名鍵を復元する
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing.jks"
+
+      - name: APK をビルドする
+        env:
+          SIGNING_KEYSTORE_PATH: ${{ runner.temp }}/signing.jks
+          SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: gradle :app:assembleDebug --stacktrace --no-daemon
 
-      - name: APK を Artifact に上げる
-        uses: actions/upload-artifact@v6
-        with:
-          name: ScreenOffAssist-v1.0.0-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 90
+      - name: APK にバージョン付きの名前を付ける
+        id: rename
+        run: |
+          version_name=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle)
+          apk_name="ScreenOffAssist_v${version_name}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$apk_name"
+          echo "apk_name=$apk_name" >> "$GITHUB_OUTPUT"
+          echo "version_name=$version_name" >> "$GITHUB_OUTPUT"
+
+      # Artifacts だと zip 化されてしまうので、Releases に直接添付する。
+      - name: APK を GitHub Releases に添付する
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK_NAME: ${{ steps.rename.outputs.apk_name }}
+          VERSION_NAME: ${{ steps.rename.outputs.version_name }}
+        run: |
+          tag_name="v${VERSION_NAME}"
+          if gh release view "$tag_name" > /dev/null 2>&1; then
+            gh release upload "$tag_name" "$APK_NAME" --clobber
+          else
+            gh release create "$tag_name" "$APK_NAME" \
+              --title "ScreenOffAssist ${tag_name}" \
+              --notes "画面オフアシスト ${tag_name} (固定の署名鍵で署名)"
+          fi
