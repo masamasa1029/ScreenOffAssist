@@ -36,10 +36,13 @@
 
 ## インストール手順
 
-APK は固定の署名鍵で署名されています (更新インストールできます)。Play ストア経由ではないので、サイドロードで入れます。
-同じ APK を K40 (Android 16) と Galaxy A25 (Android 17) の両方に入れられます。
+APK は [Releases](https://github.com/masamasa1029/ScreenOffAssist/releases) から
+ダウンロードできます。固定の署名鍵で署名されているため、
+更新インストールできます。Play ストア経由ではないので、
+サイドロードで入れます。
 
-1. `ScreenOffAssist_v1.0.1.apk` を端末にコピーする。
+1. Releases から `ScreenOffAssist_v1.0.1.apk` をダウンロードして
+   端末にコピーする。
 2. 端末で APK を開いてインストールする。
    初回は「不明なアプリのインストール」を許可する必要がある。
 3. アプリを開く。案内画面が出るので「ユーザー補助の設定を開く」をタップし、
@@ -77,10 +80,10 @@ APK は固定の署名鍵で署名されています (更新インストール�
   端末はロック状態になります。解除は指紋・顔・PIN など、普段の設定どおりです。
 - ユーザー補助サービスをオフにすると、アシストで呼んでも画面はオフになりません。
   その場合はアプリを開くと案内画面が出ます。
-- この APK は自分用の固定鍵で署名されています。Play ストア向けの
-  正式なリリース署名ではありません。
-  自分用の端末に入れる分には問題ありませんが、Play ストアへの公開や
-  他人への配布には使わないでください。
+- Releases の APK は作者の固定鍵で署名されています。Play ストア経由の
+  配布ではないため、インストール時に警告が出る場合があります。
+  自分でビルドして配布する場合は、自分の署名鍵を使ってください
+  (署名が違う APK は更新インストールできません)。
 
 ## ビルド方法
 
@@ -99,25 +102,18 @@ cd ScreenOffAssist
 メモリが少ない環境では、Gradle のヒープを 1536MB 以下にすること
 (`gradle.properties` の `org.gradle.jvmargs=-Xmx1536m` 参照)。
 
-なお、ビルドした VM では Gradle の HTTP クライアントが egress プロキシ経由の
-HTTPS 取得で Connection reset になる環境問題があり、依存 (AGP 8.7.2 と
-AppCompat 1.7.0 とその推移的依存) を Maven で事前に `~/.m2/repository` へ
-落とし、`settings.gradle` で `mavenLocal()` を先頭にして
-`./gradlew assembleDebug --offline` でビルドした。
-通常のネットワーク環境では `--offline` は不要で、
-`./gradlew assembleDebug` のみでビルドできるはず。
-また、Kotlin 標準ライブラリのバージョン揃え (`app/build.gradle` の
-`resolutionStrategy.force`) は、ローカルの mavenLocal に Gradle Module
-Metadata (`.module`) が無いために必要になった措置で、オンライン環境では
-Gradle の Kotlin アライメントが同じことを自動で行う。
+依存は AndroidX AppCompat のみです。通常のネットワーク環境では
+`./gradlew assembleDebug` のみでビルドできます。
 
 ## 検証について
 
-- VM でのビルド + `aapt2 dump badging` / `aapt2 dump xmltree` による
-  マニフェスト確認まで実施。
-- **実機での動作確認は未実施**。K40 / Galaxy A25 での実機確認が必要です。
-  特に「デジタルアシスタントアプリの一覧に出るか」「ホーム長押しで画面がオフになるか」
-  の2点を確認してください。
+- ビルド + `aapt2 dump badging` / `aapt2 dump xmltree` による
+  マニフェスト確認を実施。
+- 実機で、デジタルアシスタントアプリの一覧に出ること、ユーザー補助
+  サービス経由で画面オフまで行くことを確認済み。
+- ただしアシスタント起動のジェスチャーは端末・OS によって異なります。
+  画面下の角からのスワイプでアシスタントが起動しない機種もあります
+  (その場合はホームボタン長押しなど、別の起動経路が必要です)。
 
 ## ソース構成
 
@@ -128,3 +124,7 @@ Gradle の Kotlin アライメントが同じことを自動で行う。
 | `app/src/main/java/jp/masamasa1029/screenoffassist/ScreenOffAccessibilityService.java` | `GLOBAL_ACTION_LOCK_SCREEN` で画面オフするユーザー補助サービス |
 | `app/src/main/res/xml/accessibility_service_config.xml` | サービスの設定 (画面内容は取得しない) |
 | `app/src/main/res/drawable/ic_launcher_*.xml` | 電源マークのベクターアイコン (PNG 不使用) |
+
+## ライセンス
+
+MIT License です。詳細は [LICENSE](LICENSE) を参照してください。

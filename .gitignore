@@ -9,4 +9,4 @@
 .cxx
 local.properties
 app/build
-ScreenOffAssist_v1.0.0.apk
+*.apk
